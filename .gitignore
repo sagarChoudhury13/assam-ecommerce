@@ -1,0 +1,4 @@
+# Local tooling (kept on disk, not tracked)
+.opencode/
+/opencode.jsonc
+/AGENTS.md.txt

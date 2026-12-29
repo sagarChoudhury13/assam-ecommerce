@@ -1,0 +1,138 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  previewFeatures = ["fullTextSearchPostgres"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum OrderEventStatus{
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model users {
+  id        Int      @id @default(autoincrement())
+  name      String?    
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  defaultShippingAddress  Int?
+  defaultBillingAddress   Int?
+  shippingAddress address? @relation("DefaultShipping", fields: [defaultShippingAddress], references: [id], onDelete: SetNull)
+  billingAddress  address? @relation("DefaultBilling", fields: [defaultBillingAddress], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  address   address[]
+    cart cart[]
+    order order[]
+
+  @@map("users")
+}
+
+model address {
+  id          Int      @id @default(autoincrement())
+  lineOne     String    
+  lineTwo     String?  
+  city        String
+  country     String    
+  pincode     String
+  userId      Int
+  user        users   @relation(fields: [userId], references: [id])
+  defaultShippingFor users[] @relation("DefaultShipping")
+  defaultBillingFor  users[] @relation("DefaultBilling")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("addresses")
+
+ }
+
+model products{
+  id Int @id @default(autoincrement())
+  name String 
+  image_url String?
+  description String @db.Text
+  price Decimal
+  tags String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart cart[]
+  orderProduct  orderProduct[]
+
+  @@map("products") 
+
+} 
+
+model cart {
+  id Int @id @default(autoincrement())
+  userId Int 
+  user users @relation(fields: [userId], references: [id])
+  productId Int
+  products products @relation(fields: [productId], references: [id])
+  quantity Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])
+  @@map("cart")
+}
+
+
+model order {
+  id Int @id @default(autoincrement())
+  userId Int 
+  user users @relation(fields: [userId], references: [id])
+  netAmount Decimal 
+  address String
+  idempotencyKey String? @unique
+  status OrderEventStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orderProduct orderProduct[]
+  orderEvent  orderEvent[]
+
+  @@map("order")
+}
+
+model orderProduct {
+  id Int @id @default(autoincrement())
+  orderId Int 
+  order order @relation(fields: [orderId], references: [id])
+  productId Int
+  products  products  @relation(fields: [productId], references: [id])
+  quantity Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+
+  @@map("orderProduct")
+}
+
+model orderEvent {
+  id Int @id @default(autoincrement())
+  orderId Int 
+  order order @relation(fields: [orderId], references: [id])
+  status  OrderEventStatus  @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("orderEvent")
+}
