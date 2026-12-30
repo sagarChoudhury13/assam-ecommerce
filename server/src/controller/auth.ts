@@ -1,7 +1,7 @@
 import type {Response, Request, NextFunction} from "express";
 import type { AuthenticatedRequest } from "../middleware/auth.ts";
 import {prismaClient} from "../db/prisma.ts";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from 'jsonwebtoken';
 import { randomUUID } from "node:crypto";
 import { JWT_SECRET } from "../secrets.ts";

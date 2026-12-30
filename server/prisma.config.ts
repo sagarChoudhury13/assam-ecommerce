@@ -10,6 +10,8 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts"
   },
   datasource: {
-     url: env("DATABASE_URL"),
+     // Runtime uses the pooled DATABASE_URL (via the Neon serverless
+     // adapter); migrations/seed prefer a direct connection when set.
+     url: process.env.DIRECT_URL ?? env("DATABASE_URL"),
   },
 });

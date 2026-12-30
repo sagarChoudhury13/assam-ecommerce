@@ -1,26 +1,9 @@
-import express from "express";
-import type {Express} from "express";
-import {PORT} from "./secrets.ts";
-import rootRouter from "./routes/index.ts";
-import { errorMiddleware } from "./middleware/error.ts";
+import app from "./app.ts";
+import { PORT } from "./secrets.ts";
 import { disconnectDb } from "./db/prisma.ts";
-import cors from 'cors';
 
-const app : Express = express();
-
-app.use(express.json());
-app.use(cors({
-  origin: ['http://localhost:3000',
-    'https://shop-xyz-ecommerce.vercel.app',
-    'https://shop-xyz-ecommerce-git-main-sagar-1afd.vercel.app'],
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-}))
-app.use('/api', rootRouter);
-
-app.use(errorMiddleware);
-
+// Local/long-lived entry point (npm run dev / npm start). The Vercel
+// deployment uses api/index.ts instead and never calls listen().
 const server = app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 
 let shuttingDown = false;

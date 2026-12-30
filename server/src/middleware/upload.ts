@@ -15,7 +15,9 @@ const imageFileFilter: multer.Options["fileFilter"] = (_req, file, cb) => {
   }
 };
 
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+// Capped below Vercel Functions' 4.5 MB request-body limit (with room
+// for multipart overhead): larger photos are rejected before Multer runs.
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 export const upload = multer({
   storage,

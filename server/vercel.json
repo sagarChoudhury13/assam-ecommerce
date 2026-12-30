@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "npx prisma generate",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index.ts" }],
+  "functions": {
+    "api/index.ts": {
+      "region": "iad1",
+      "maxDuration": 60
+    }
+  }
+}

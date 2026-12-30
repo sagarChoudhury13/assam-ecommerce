@@ -1,4 +1,4 @@
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { prismaClient, disconnectDb } from "../src/db/prisma.ts";
 import { slugify } from "../src/lib/slug.ts";
 

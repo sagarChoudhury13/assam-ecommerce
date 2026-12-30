@@ -282,7 +282,7 @@ export const listProducts = async (req: AuthenticatedRequest, res: Response) => 
   if (sort === "price_desc") orderByClause = [{ price: "desc" }, { id: "desc" }];
 
   const count = await prismaClient.products.count({ where: whereClause });
-  const { skip, take } = parsePagination(req.query, 12);
+  const { skip, take } = parsePagination(req.query, 6);
 
   const products = await prismaClient.products.findMany({
     skip,

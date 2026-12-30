@@ -30,8 +30,13 @@ export const DATABASE_URL = process.env.DATABASE_URL;
 
 export const JWT_SECRET = process.env.JWT_SECRET!
 
-// Vercel Blob runs from this Express server (outside Vercel Functions),
-// so it needs the long-lived read-write token rather than OIDC. It is
+export const CORS_ORIGINS = (process.env.CORS_ORIGINS ?? "http://localhost:3000")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+// Vercel Blob is accessed with the long-lived read-write token in every
+// runtime (local server and Vercel Function) for one consistent path. It is
 // deliberately not in REQUIRED_ENV: the server should still boot (and
 // serve the catalogue) before a Blob store is provisioned — uploads
 // fail with a clear error until the token is set.
