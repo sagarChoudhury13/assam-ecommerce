@@ -4,20 +4,20 @@ import { HomePage } from "@/components/homeClient/page";
 
 // 1. Export standard SEO metadata
 export const metadata: Metadata = {
-  title: "SHOP XYZ | Premium Apparel, Accessories & Daily Needs",
-  description: "Discover premium apparel, cutting-edge accessories, and daily needs at SHOP XYZ. Enjoy free express shipping, secure checkout, and 30-day returns.",
-  keywords: ["online shopping", "premium apparel", "accessories", "daily needs", "SHOP XYZ", "ecommerce India"],
+  title: "ASSAM ECOMMERCE | Premium Apparel, Accessories & Daily Needs",
+  description: "Discover premium apparel, cutting-edge accessories, and daily needs at ASSAM ECOMMERCE. Enjoy free express shipping, secure checkout, and 30-day returns.",
+  keywords: ["online shopping", "premium apparel", "accessories", "daily needs", "ASSAM ECOMMERCE", "ecommerce India"],
   openGraph: {
-    title: "SHOP XYZ | Redefine Your Shopping Experience",
+    title: "ASSAM ECOMMERCE | Redefine Your Shopping Experience",
     description: "Discover premium apparel, cutting-edge accessories, and daily needs all at one place.",
-    url: "https://shop-xyz-ecommerce.vercel.app/",
-    siteName: "SHOP XYZ",
+    url: "https://assam-ecommerce.vercel.app/",
+    siteName: "ASSAM ECOMMERCE",
     // images: [
     //   {
     //     url: "https://your-domain.com/og-image.jpg", // Replace with your actual OG image route
     //     width: 1200,
     //     height: 630,
-    //     alt: "SHOP XYZ Homepage",
+    //     alt: "ASSAM ECOMMERCE Homepage",
     //   },
     // ],
     locale: "en_IN",

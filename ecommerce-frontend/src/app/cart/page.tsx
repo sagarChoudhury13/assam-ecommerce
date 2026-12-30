@@ -1,7 +1,7 @@
 import { CartClient } from "@/components/cart/CartClient";
 
 export const metadata = {
-  title: "Shopping Cart | SHOP XYZ",
+  title: "Shopping Cart | ASSAM ECOMMERCE",
   description: "Review your cart items and checkout.",
 };
 

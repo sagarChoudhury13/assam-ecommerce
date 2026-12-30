@@ -91,7 +91,7 @@ export function Navbar() {
         {/* Left Side: Brand & Main Links */}
         <div className="flex items-center gap-8">
           <Link id="shopxyz-brand" href="/" className={transparentLanding ? "font-bold text-xl tracking-tight text-white drop-shadow" : "font-bold text-xl tracking-tight"}>
-            SHOP XYZ
+            ASSAM ECOMMERCE
           </Link>
           
           <div className="hidden md:flex items-center gap-6">

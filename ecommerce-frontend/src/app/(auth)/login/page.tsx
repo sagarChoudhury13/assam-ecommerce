@@ -2,8 +2,8 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Login | SHOP XYZ",
-  description: "Sign in to your SHOP XYZ account.",
+  title: "Login | ASSAM ECOMMERCE",
+  description: "Sign in to your ASSAM ECOMMERCE account.",
 };
 
 export default function LoginPage() {

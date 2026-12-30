@@ -4,7 +4,7 @@ import { ProductPagination }  from  '@/components/products/ProductPagination'
 
 
 export const metadata = {
-  title: "All Products | SHOP XYZ",
+  title: "All Products | ASSAM ECOMMERCE",
   description: "Browse our wide range of products and find what you love.",
 };
 

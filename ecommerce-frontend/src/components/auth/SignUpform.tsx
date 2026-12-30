@@ -69,7 +69,7 @@ export function SignUpForm() {
     // hydrate user/cart/addresses before navigating.
     await syncSession();
     toast.add({
-      title: "Welcome to SHOP XYZ!",
+      title: "Welcome to ASSAM ECOMMERCE!",
       description: `Account created for ${user.email}. Redirecting...`,
     });
 

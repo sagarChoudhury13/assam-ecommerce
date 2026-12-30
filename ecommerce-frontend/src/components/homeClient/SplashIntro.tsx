@@ -281,7 +281,7 @@ export function SplashIntro({ ready, onExitStart, onFinish }: SplashIntroProps) 
           animate={logoControls}
           className="relative text-xl font-bold tracking-tight select-none mix-blend-difference"
         >
-          <span className="text-[#bcbcbc]">SHOP XYZ</span>
+          <span className="text-[#bcbcbc]">ASSAM ECOMMERCE</span>
           <span
             className="absolute inset-0 text-white"
             style={{
@@ -289,7 +289,7 @@ export function SplashIntro({ ready, onExitStart, onFinish }: SplashIntroProps) 
               transition: `clip-path ${FILL_MS}ms ease-out`,
             }}
           >
-            SHOP XYZ
+            ASSAM ECOMMERCE
           </span>
         </motion.div>
       </div>

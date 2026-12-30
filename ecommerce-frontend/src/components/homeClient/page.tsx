@@ -76,8 +76,8 @@ export function HomePage() {
 
   async function onSubmit(data: NewsletterForm) {
     const templateParams = {
-      name: 'SHOP XYZ',
-      title : "Welcome to the SHOP XYZ Club!",
+      name: 'ASSAM ECOMMERCE',
+      title : "Welcome to the ASSAM ECOMMERCE Club!",
       message: "Thanks for subscribing! We'll be informing you about our latest offers, promotions, and giveaways.",
       to_name : user?.name || "Guest",
       to_email : data.email,
@@ -94,7 +94,7 @@ export function HomePage() {
       
       toast.add({
         type: "success",
-        title: `Welcome to the SHOP XYZ Club`,
+        title: `Welcome to the ASSAM ECOMMERCE Club`,
         description: "An email has been sent as invitation."
       });
       
@@ -171,7 +171,7 @@ export function HomePage() {
                 <>
                   <Link href="/signup"> 
                     <Button size="lg" className="h-14 px-8 text-base group transition-all hover:scale-105 bg-[#0F2419] text-[#FFF8DC] border-0 hover:bg-[#1E3A28] hover:text-[#FFF8DC] shadow-lg">
-                      Create a SHOP XYZ account  
+                      Create a ASSAM ECOMMERCE account  
                     </Button>
                   </Link>
                   <Link href="/login">
