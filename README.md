@@ -1,6 +1,6 @@
 # Assam Ecommerce
 
-New luxury store project for authentic Assam-grown goods, heirlooms, decor and traditional clothing — separated from the Shop XYZ codebase snapshot in this repo's history.
+New luxury store project for authentic Assam-grown goods, heirlooms, decor and traditional clothing
 
 - `ecommerce-frontend/` — Next.js storefront (Vercel)
 - `server/` — Express API (Vercel Serverless Function), Prisma + Neon Postgres, Vercel Blob images
