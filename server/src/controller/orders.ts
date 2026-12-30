@@ -48,6 +48,15 @@ interface OrderTx {
     orderEvent: {
         create: (args: any) => Promise<any>;
     };
+    orderProduct: {
+        findMany: (args: any) => Promise<any>;
+    };
+    products: {
+        updateMany: (args: any) => Promise<{ count: number }>;
+    };
+    stockMovement: {
+        create: (args: any) => Promise<any>;
+    };
 }
 
 async function transitionOrder(
@@ -84,6 +93,30 @@ async function transitionOrder(
 
     const order = await tx.order.findFirstOrThrow({ where: { id: orderId } });
     await tx.orderEvent.create({ data: { orderId, status: to } });
+
+    // Restock exactly once: reaching here means this caller won the
+    // status-precondition update above, so no concurrent/second cancel
+    // can restock again. Ledger each item back in the same transaction.
+    if (to === "CANCELLED") {
+        const items = await tx.orderProduct.findMany({
+            where: { orderId },
+            select: { productId: true, quantity: true },
+        });
+        for (const item of items) {
+            await tx.products.updateMany({
+                where: { id: item.productId },
+                data: { stockQuantity: { increment: item.quantity } },
+            });
+            await tx.stockMovement.create({
+                data: {
+                    productId: item.productId,
+                    quantityDelta: item.quantity,
+                    reason: "ORDER_CANCELLED",
+                    orderId,
+                },
+            });
+        }
+    }
     return order;
 }
 
@@ -129,6 +162,19 @@ export const createOrder = async (req: AuthenticatedRequest, res: Response) => {
             throw new BadRequestException("Cart is empty.", ErrorCode.CART_EMPTY)
         }
 
+        // Fail fast (and roll back the whole transaction) if any item is
+        // inactive or no longer has enough stock — e.g. it sold after
+        // being added to the cart. The guarded decrement below is the
+        // atomic hard guarantee against concurrent oversell.
+        for (const item of cartItems) {
+            if (!item.products.isActive || item.products.stockQuantity < item.quantity) {
+                throw new ConflictException(
+                    `Insufficient stock for ${item.products.name}`,
+                    ErrorCode.CONFLICT
+                );
+            }
+        }
+
         const MRP = cartItems.reduce(
             (acc, curr) => acc.plus(curr.products.price.times(curr.quantity)),
             new Prisma.Decimal(0)
@@ -166,6 +212,10 @@ export const createOrder = async (req: AuthenticatedRequest, res: Response) => {
                     create: cartItems.map(cart => {
                         return {
                             productId: cart.productId,
+                            // Snapshot what was bought, at the price paid.
+                            productName: cart.products.name,
+                            unitPrice: cart.products.price,
+                            sku: cart.products.sku,
                             quantity: cart.quantity
                         }
                     })
@@ -177,6 +227,32 @@ export const createOrder = async (req: AuthenticatedRequest, res: Response) => {
                 orderId: order.id
             }
         })
+
+        // Decrement stock atomically per item (guarded by available
+        // quantity) and ledger each movement, all inside this order's
+        // transaction: either the whole order + stock change lands, or
+        // none of it does.
+        for (const item of cartItems) {
+            const { count } = await tx.products.updateMany({
+                where: { id: item.productId, stockQuantity: { gte: item.quantity } },
+                data: { stockQuantity: { decrement: item.quantity } },
+            });
+            if (count === 0) {
+                throw new ConflictException(
+                    `Insufficient stock for ${item.products.name}`,
+                    ErrorCode.CONFLICT
+                );
+            }
+            await tx.stockMovement.create({
+                data: {
+                    productId: item.productId,
+                    quantityDelta: -item.quantity,
+                    reason: "ORDER_PLACED",
+                    orderId: order.id,
+                },
+            });
+        }
+
         await tx.cart.deleteMany({
             where: {
                 userId: req.user!.id

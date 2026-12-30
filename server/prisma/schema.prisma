@@ -1,8 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -26,9 +24,16 @@ enum OrderEventStatus{
   CANCELLED
 }
 
+enum StockReason {
+  ORDER_PLACED
+  ORDER_CANCELLED
+  RESTOCK
+  ADJUSTMENT
+}
+
 model users {
   id        Int      @id @default(autoincrement())
-  name      String?    
+  name      String?
   email     String   @unique
   password  String
   role      Role     @default(USER)
@@ -41,16 +46,17 @@ model users {
   address   address[]
     cart cart[]
     order order[]
+    stockAdjustments stockMovement[] @relation("StockAdjustmentBy")
 
   @@map("users")
 }
 
 model address {
   id          Int      @id @default(autoincrement())
-  lineOne     String    
-  lineTwo     String?  
+  lineOne     String
+  lineTwo     String?
   city        String
-  country     String    
+  country     String
   pincode     String
   userId      Int
   user        users   @relation(fields: [userId], references: [id])
@@ -63,26 +69,89 @@ model address {
 
  }
 
+model category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  slug        String   @unique
+  description String?  @db.Text
+  imageUrl    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  products    products[]
+
+  @@map("categories")
+}
+
 model products{
-  id Int @id @default(autoincrement())
-  name String 
-  image_url String?
-  description String @db.Text
-  price Decimal
-  tags String
+  id               Int      @id @default(autoincrement())
+  name             String
+  slug             String   @unique
+  sku              String   @unique
+  image_url        String?
+  description      String   @db.Text
+  shortStory       String?  @db.Text
+  material         String?
+  originDistrict   String?
+  care             String?
+  price            Decimal
+  compareAtPrice   Decimal?
+  tags             String
+  categoryId       Int
+  category         category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  stockQuantity    Int      @default(0)
+  lowStockThreshold Int     @default(3)
+  isFeatured       Boolean  @default(false)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  images         productImage[]
+  stockMovements stockMovement[]
+  cart           cart[]
+  orderProduct   orderProduct[]
+
+  @@index([categoryId, isActive])
+  @@index([isFeatured, isActive])
+  @@map("products")
+
+}
+
+model productImage {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  product   products @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  pathname  String?
+  altText   String?
+  sortOrder Int      @default(0)
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
-  cart cart[]
-  orderProduct  orderProduct[]
+  @@index([productId, sortOrder])
+  @@map("product_images")
+}
 
-  @@map("products") 
+model stockMovement {
+  id            Int         @id @default(autoincrement())
+  productId     Int
+  product       products    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantityDelta Int
+  reason        StockReason
+  orderId       Int?
+  order         order?      @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  note          String?
+  createdById   Int?
+  createdBy     users?      @relation("StockAdjustmentBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now())
 
-} 
+  @@index([productId, createdAt])
+  @@map("stock_movements")
+}
 
 model cart {
   id Int @id @default(autoincrement())
-  userId Int 
+  userId Int
   user users @relation(fields: [userId], references: [id])
   productId Int
   products products @relation(fields: [productId], references: [id])
@@ -97,9 +166,9 @@ model cart {
 
 model order {
   id Int @id @default(autoincrement())
-  userId Int 
+  userId Int
   user users @relation(fields: [userId], references: [id])
-  netAmount Decimal 
+  netAmount Decimal
   address String
   idempotencyKey String? @unique
   status OrderEventStatus @default(PENDING)
@@ -108,16 +177,22 @@ model order {
 
   orderProduct orderProduct[]
   orderEvent  orderEvent[]
+  stockMovements stockMovement[]
 
   @@map("order")
 }
 
 model orderProduct {
   id Int @id @default(autoincrement())
-  orderId Int 
+  orderId Int
   order order @relation(fields: [orderId], references: [id])
   productId Int
   products  products  @relation(fields: [productId], references: [id])
+  // Snapshots frozen at purchase time so later product edits never
+  // rewrite past orders.
+  productName String
+  unitPrice   Decimal
+  sku         String
   quantity Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -128,7 +203,7 @@ model orderProduct {
 
 model orderEvent {
   id Int @id @default(autoincrement())
-  orderId Int 
+  orderId Int
   order order @relation(fields: [orderId], references: [id])
   status  OrderEventStatus  @default(PENDING)
   createdAt DateTime @default(now())

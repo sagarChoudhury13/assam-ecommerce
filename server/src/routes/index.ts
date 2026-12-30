@@ -4,6 +4,7 @@ import productsRoutes from "./products.ts";
 import userRoutes from "./users.ts";
 import cartRoutes from "./cart.ts";
 import orderRoutes from "./orders.ts";
+import categoryRoutes from "./categories.ts";
 
 const rootRouter: Router = Router();
 
@@ -12,5 +13,6 @@ rootRouter.use("/products", productsRoutes)
 rootRouter.use("/user", userRoutes)
 rootRouter.use("/cart", cartRoutes)
 rootRouter.use("/order", orderRoutes)
+rootRouter.use("/categories", categoryRoutes)
 
 export default rootRouter;

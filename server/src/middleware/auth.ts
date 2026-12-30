@@ -13,6 +13,26 @@ export interface AuthenticatedRequest extends Request {
     user?: PublicUser
 }
 
+/**
+ * Like authMiddleware but never rejects: attaches req.user when a valid
+ * token is present, otherwise continues anonymously. Used on public
+ * catalogue reads so admins can see inactive products while shoppers
+ * cannot.
+ */
+export const optionalAuthMiddleware = async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
+    try {
+        const authHeader = req.headers.authorization;
+        if (!authHeader) return next();
+        const token = authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : authHeader;
+        const decoded = jwt.verify(token!, JWT_SECRET, { algorithms: ["HS256"] }) as { userId: number };
+        const user = await prismaClient.users.findUnique({ where: { id: decoded.userId }, select: publicUserSelect });
+        if (user) req.user = user;
+    } catch {
+        // Invalid/expired token on a public route = anonymous, not an error.
+    }
+    next();
+}
+
 export const authMiddleware = async(req: AuthenticatedRequest, res: Response, next: NextFunction) => {
 
     try{

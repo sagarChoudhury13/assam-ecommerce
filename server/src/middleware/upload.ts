@@ -1,27 +1,42 @@
-import multer from 'multer';
+import type { Request } from "express";
+import multer from "multer";
 
-// Configure Multer to use memory storage
+// Configure Multer to use memory storage: the buffer is re-encoded by
+// Sharp and uploaded to Vercel Blob by config/storage.ts.
 const storage = multer.memoryStorage();
-export const upload = multer({ storage });
 
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
-// Extracts the Cloudinary public id from a delivery URL, e.g.
-// https://res.cloudinary.com/demo/image/upload/v1312461204/ecommerce_products/sample.jpg
-// -> "ecommerce_products/sample". Returns null for non-Cloudinary URLs
-// (e.g. seeded Unsplash images) or unparseable inputs.
-export const extractCloudinaryPublicId = (url: string): string | null => {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname !== "res.cloudinary.com") return null;
-
-    const marker = "/image/upload/";
-    const idx = parsed.pathname.indexOf(marker);
-    if (idx === -1) return null;
-
-    let rest = parsed.pathname.slice(idx + marker.length).replace(/^v\d+\//, "");
-    rest = decodeURIComponent(rest);
-    return rest.replace(/\.[^./]+$/, "") || null;
-  } catch {
-    return null;
+const imageFileFilter: multer.Options["fileFilter"] = (_req, file, cb) => {
+  if (ALLOWED_IMAGE_TYPES.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error(`Unsupported image type: ${file.mimetype}. Use JPEG, PNG, WebP or AVIF.`));
   }
 };
+
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+
+export const upload = multer({
+  storage,
+  limits: { fileSize: MAX_IMAGE_BYTES, files: 6 },
+  fileFilter: imageFileFilter,
+});
+
+/**
+ * Collect uploaded files from the product routes, which accept the
+ * legacy single `image` field and/or a multi-file `images` field
+ * (gallery). Order: `image` first (the primary), then `images[]`.
+ */
+export function getUploadedFiles(req: Request): Express.Multer.File[] {
+  const files = (req as any).files as
+    | Express.Multer.File[]
+    | Record<string, Express.Multer.File[]>
+    | undefined;
+
+  if (Array.isArray(files)) return files;
+  if (files && typeof files === "object") {
+    return [...(files.image ?? []), ...(files.images ?? [])];
+  }
+  return req.file ? [req.file] : [];
+}

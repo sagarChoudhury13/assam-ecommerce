@@ -13,9 +13,6 @@ dotenv.config({ path: envPath });
 const REQUIRED_ENV = [
   "DATABASE_URL",
   "JWT_SECRET",
-  "CLOUDINARY_CLOUD_NAME",
-  "CLOUDINARY_API_KEY",
-  "CLOUDINARY_API_SECRET",
 ] as const;
 
 const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
@@ -33,8 +30,12 @@ export const DATABASE_URL = process.env.DATABASE_URL;
 
 export const JWT_SECRET = process.env.JWT_SECRET!
 
-export const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME!
-
-export const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY!
-
-export const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET!
+// Vercel Blob runs from this Express server (outside Vercel Functions),
+// so it needs the long-lived read-write token rather than OIDC. It is
+// deliberately not in REQUIRED_ENV: the server should still boot (and
+// serve the catalogue) before a Blob store is provisioned — uploads
+// fail with a clear error until the token is set.
+export const BLOB_READ_WRITE_TOKEN = process.env.BLOB_READ_WRITE_TOKEN ?? "";
+if (!BLOB_READ_WRITE_TOKEN) {
+  console.warn("[storage] BLOB_READ_WRITE_TOKEN is not set — product image uploads will fail until it is configured.");
+}
