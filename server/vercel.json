@@ -6,7 +6,7 @@
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index.ts" }],
   "functions": {
     "api/index.ts": {
-      "region": "iad1",
+      "region": "cle1",
       "maxDuration": 60
     }
   }
